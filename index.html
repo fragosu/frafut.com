@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FraFut.com - Gerenciador de Carreira de Futebol</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        purple: {
+                            50: '#F5F3FF',
+                            100: '#EDE9FE',
+                            200: '#DDD6FE',
+                            300: '#C4B5FD',
+                            400: '#A78BFA',
+                            500: '#8B5CF6',
+                            600: '#7C3AED', // Roxo Médio
+                            700: '#6D28D9', // Roxo Primário
+                            800: '#4C1D95', // Roxo Escuro
+                            900: '#312E81', // Cinza/Roxo Escuro
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome para Ícones adicionais -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        /* Esconder scrollbar padrão para visual de app */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(109, 40, 217, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(109, 40, 217, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(109, 40, 217, 0.5);
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .pulse-soft {
+            animation: pulse-soft 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-purple-600 selection:text-white dark:bg-slate-950 dark:text-slate-100 light:bg-purple-50 light:text-slate-900">
+
+    <!-- HEADER / TOPO -->
+    <header class="border-b border-purple-900/40 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40 transition-colors dark:bg-slate-900/80 dark:border-purple-900/40 light:bg-white/90 light:border-purple-100">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="voltarAoInicio()">
+                <div class="bg-gradient-to-tr from-purple-700 to-purple-500 p-2 rounded-xl text-white shadow-lg shadow-purple-500/20">
+                    <i class="fa-solid fa-ranking-star text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-purple-400 via-purple-300 to-white bg-clip-text text-transparent light:from-purple-700 light:to-purple-900">
+                        FraFut<span class="text-purple-500">.com</span>
+                    </h1>
+                    <p class="text-[10px] text-purple-400 font-semibold tracking-widest uppercase">PRO FOOTBALL SIMULATOR</p>
+                </div>
+            </div>
+
+            <!-- Controles do Topo (Se logado) -->
+            <div id="top-bar-stats" class="hidden md:flex items-center gap-6 text-sm">
+                <div class="flex items-center gap-2 bg-slate-950/50 light:bg-purple-100/50 px-3 py-1.5 rounded-lg border border-purple-900/20">
+                    <i class="fa-solid fa-bolt text-yellow-400"></i>
+                    <span class="font-semibold text-xs">Energia:</span>
+                    <div class="w-16 bg-slate-800 rounded-full h-2 overflow-hidden">
+                        <div id="energy-bar-top" class="bg-yellow-400 h-full transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                    <span id="energy-text-top" class="font-bold text-yellow-400 text-xs">100%</span>
+                </div>
+
+                <div class="flex items-center gap-2 bg-slate-950/50 light:bg-purple-100/50 px-3 py-1.5 rounded-lg border border-purple-900/20">
+                    <i class="fa-solid fa-wallet text-emerald-400"></i>
+                    <span class="font-semibold text-xs">Saldo:</span>
+                    <span id="balance-top" class="font-bold text-emerald-400 text-xs">R$ 0</span>
+                </div>
+
+                <div class="flex items-center gap-2 bg-slate-950/50 light:bg-purple-100/50 px-3 py-1.5 rounded-lg border border-purple-900/20">
+                    <i class="fa-solid fa-shield-halved text-purple-400"></i>
+                    <span id="club-top" class="font-bold text-purple-300 text-xs">Sem Clube</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Botão de Alternância de Tema -->
+                <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-purple-900/20 text-purple-400 border border-purple-900/20 transition-all">
+                    <i id="theme-icon" class="fa-solid fa-sun"></i>
+                </button>
+                <div id="user-profile-btn" class="hidden flex items-center gap-2 bg-purple-900/20 py-1 px-3 rounded-lg border border-purple-700/30">
+                    <span id="player-avatar-mini" class="text-lg">⚽</span>
+                    <span id="player-name-mini" class="text-xs font-semibold max-w-[80px] truncate">Jogador</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 flex flex-col justify-start">
+        
+        <!-- TELA 1: TELA INICIAL (MENU PRINCIPAL) -->
+        <section id="screen-home" class="py-6 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Coluna Principal (Boas Vindas, Começar e Notícias) -->
+            <div class="lg:col-span-8 space-y-8">
+                <!-- Hero Premium Banner -->
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-900 via-indigo-950 to-slate-950 p-8 md:p-12 border border-purple-700/30 shadow-2xl shadow-purple-950/30">
+                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(109,40,217,0.15),transparent_45%)]"></div>
+                    <div class="relative z-10 max-w-md space-y-4">
+                        <span class="inline-block bg-purple-500/15 border border-purple-400/30 px-3 py-1 rounded-full text-xs font-semibold text-purple-300">
+                            ⚽ Simulador de Carreira RPG
+                        </span>
+                        <h2 class="text-3xl md:text-5xl font-black tracking-tight leading-tight">
+                            Escreva sua própria lenda no <span class="text-purple-400 bg-gradient-to-r from-purple-400 to-purple-300 bg-clip-text">Futebol</span>
+                        </h2>
+                        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+                            Crie seu atleta de base, treine suas habilidades diariamente, gerencie suas finanças, lide com a imprensa e feche contratos milionários nos maiores clubes do mundo.
+                        </p>
+                        <div class="pt-4 flex flex-col sm:flex-row gap-3">
+                            <button onclick="irParaCriacao()" class="px-6 py-3.5 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-white font-bold rounded-xl shadow-lg shadow-purple-600/30 hover:shadow-purple-500/40 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-circle-play text-lg"></i>
+                                Começar Nova Carreira
+                            </button>
+                            <button onclick="carregarJogoSalvo()" id="btn-load-game" class="hidden px-6 py-3.5 bg-slate-900 hover:bg-slate-800 text-purple-300 font-bold rounded-xl border border-purple-800/40 hover:border-purple-600/60 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Continuar Carreira (<span id="saved-player-name"></span>)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notícias do Jogo (Fictícias do Mundo da Bola) -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-purple-900/20 pb-2">
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-newspaper text-purple-400"></i> Notícias da Rodada
+                        </h3>
+                        <span class="text-xs text-purple-400">Atualizado hoje</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-purple-950 hover:border-purple-800/40 transition-all space-y-2 light:bg-white light:border-purple-100">
+                            <span class="text-[10px] text-purple-400 font-bold uppercase">Mercado da Bola</span>
+                            <h4 class="font-bold text-sm text-slate-100 light:text-slate-900">Clubes europeus monitoram jovens promessas na América Latina</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Olheiros de gigantes mundiais estão focados em ligas juvenis buscando o novo camisa 10.</p>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-purple-950 hover:border-purple-800/40 transition-all space-y-2 light:bg-white light:border-purple-100">
+                            <span class="text-[10px] text-purple-400 font-bold uppercase">Dica do Pro</span>
+                            <h4 class="font-bold text-sm text-slate-100 light:text-slate-900">Como equilibrar o cansaço e manter a nota alta em campo?</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Fisioterapia e treinos corretos evitam lesões e garantem propostas de patrocínios milionários.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Lateral (Líderes de Ranking Fictícios) -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-slate-900/90 rounded-2xl p-6 border border-purple-900/30 shadow-lg light:bg-white light:border-purple-100">
+                    <h3 class="text-base font-bold mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-yellow-500"></i> Ranking Global de Lendas
+                    </h3>
+                    <div class="space-y-3" id="global-ranking-list">
+                        <!-- Gerado por JS para incluir heróis icônicos e pontuações do jogador se salvas -->
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-purple-950/40 to-indigo-950/40 p-6 rounded-2xl border border-purple-900/20 text-center space-y-3">
+                    <p class="text-xs text-purple-300">Crie seu jogador hoje e suba no ranking mundial das maiores contratações do planeta futebol!</p>
+                    <div class="flex justify-center gap-3 text-xs text-purple-400 font-semibold">
+                        <span>⭐ +10k Jogadores</span>
+                        <span>⚽ +1M de Gols</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TELA 2: CRIAÇÃO DO JOGADOR -->
+        <section id="screen-create" class="hidden py-6 max-w-3xl mx-auto w-full">
+            <div class="bg-slate-900 rounded-3xl p-6 md:p-8 border border-purple-900/40 shadow-2xl light:bg-white light:border-purple-100">
+                <div class="border-b border-purple-900/20 pb-4 mb-6">
+                    <h2 class="text-2xl font-black text-white light:text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-id-card text-purple-500"></i> Crie Seu Atleta
+                    </h2>
+                    <p class="text-xs text-slate-400">Insira suas informações básicas e escolha onde iniciar o seu sonho.</p>
+                </div>
+
+                <form id="create-player-form" class="space-y-6" onsubmit="salvarCriacaoJogador(event)">
+                    <!-- Campo de Nome e Idade -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Nome do Atleta</label>
+                            <input type="text" id="input-name" required placeholder="Ex: Lucas Paquetá, Ronaldinho..." 
+                                   class="w-full bg-slate-950 border border-purple-900/40 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition-all light:bg-purple-50 light:text-slate-900 light:border-purple-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Idade de Início</label>
+                            <select id="input-age" class="w-full bg-slate-950 border border-purple-900/40 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition-all light:bg-purple-50 light:text-slate-900 light:border-purple-200">
+                                <option value="16">16 Anos (Iniciante - Mais potencial de treino)</option>
+                                <option value="17" selected>17 Anos (Padrão de base)</option>
+                                <option value="18">18 Anos (Mais maduro de início)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Nacionalidade e Pé Dominante -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Nacionalidade</label>
+                            <select id="input-country" class="w-full bg-slate-950 border border-purple-900/40 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition-all light:bg-purple-50 light:text-slate-900 light:border-purple-200">
+                                <option value="Brasil">🇧🇷 Brasil</option>
+                                <option value="Portugal">🇵🇹 Portugal</option>
+                                <option value="Argentina">🇦🇷 Argentina</option>
+                                <option value="Espanha">🇪🇸 Espanha</option>
+                                <option value="Inglaterra">🇬🇧 Inglaterra</option>
+                                <option value="França">🇫🇷 França</option>
+                                <option value="Alemanha">🇩🇪 Alemanha</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Pé Preferencial</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="foot" value="Destro" checked class="peer sr-only">
+                                    <div class="text-center py-2.5 rounded-xl border border-purple-900/40 text-xs font-semibold peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-500 transition-all">
+                                        Destro
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="foot" value="Canhoto" class="peer sr-only">
+                                    <div class="text-center py-2.5 rounded-xl border border-purple-900/40 text-xs font-semibold peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-500 transition-all">
+                                        Canhoto
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ESCOLHA DO CLUBE INICIAL (NOVO!) -->
+                    <div>
+                        <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Clube de Destino Inicial</label>
+                        <select id="input-starting-club" class="w-full bg-slate-950 border border-purple-900/40 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition-all light:bg-purple-50 light:text-slate-900 light:border-purple-200">
+                            <!-- Será preenchido dinamicamente via JS com as opções de clubes disponíveis -->
+                        </select>
+                    </div>
+
+                    <!-- Escolha de Posição -->
+                    <div>
+                        <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Posição de Atuação</label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="position" value="Atacante" checked class="peer sr-only">
+                                <div class="text-center py-3 rounded-xl border border-purple-900/40 text-xs font-semibold peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-500 transition-all">
+                                    <div class="text-base mb-1">🎯</div> Atacante (Gols)
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="position" value="Meio-Campista" class="peer sr-only">
+                                <div class="text-center py-3 rounded-xl border border-purple-900/40 text-xs font-semibold peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-500 transition-all">
+                                    <div class="text-base mb-1">🪄</div> Meio-Campo (Passes)
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="position" value="Defensor" class="peer sr-only">
+                                <div class="text-center py-3 rounded-xl border border-purple-900/40 text-xs font-semibold peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-500 transition-all">
+                                    <div class="text-base mb-1">🛡️</div> Defensor (Marcação)
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="position" value="Goleiro" class="peer sr-only">
+                                <div class="text-center py-3 rounded-xl border border-purple-900/40 text-xs font-semibold peer-checked:bg-purple-600 peer-checked:text-white peer-checked:border-purple-500 transition-all">
+                                    <div class="text-base mb-1">🧤</div> Goleiro (Defesa)
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Personalidade do Atleta -->
+                    <div>
+                        <label class="block text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Personalidade</label>
+                        <select id="input-personality" class="w-full bg-slate-950 border border-purple-900/40 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-purple-500 transition-all light:bg-purple-50 light:text-slate-900 light:border-purple-200">
+                            <option value="Focado">🎯 Focado (Treina melhor e ganha mais atributos)</option>
+                            <option value="Carismático">✨ Carismático (Ganha reputação e patrocínios mais rápido)</option>
+                            <option value="Raçudo">🔥 Raçudo (Ganha mais resistência e força nos jogos)</option>
+                            <option value="Ambicioso">💰 Ambicioso (Ganha mais bônus e investe melhor o dinheiro)</option>
+                        </select>
+                    </div>
+
+                    <!-- Botão de Criação -->
+                    <div class="pt-4 flex gap-4">
+                        <button type="button" onclick="voltarAoInicio()" class="w-1/3 py-3 rounded-xl bg-slate-850 hover:bg-slate-800 border border-purple-900/20 text-xs font-bold text-purple-400 transition-all">
+                            Voltar
+                        </button>
+                        <button type="submit" class="w-2/3 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-xs font-bold text-white transition-all shadow-lg shadow-purple-600/20">
+                            Criar e Assinar Contrato de Base 📝
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+
+        <!-- TELA 3: DASHBOARD PRINCIPAL (PAINEL DO JOGADOR) -->
+        <section id="screen-dashboard" class="hidden py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- LATERAL ESQUERDA: PERFIL DO JOGADOR -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- Cartão do Jogador (Tipo Ultimate Team) -->
+                <div class="bg-gradient-to-b from-purple-900 via-indigo-950 to-slate-950 p-6 rounded-3xl border border-purple-500/40 shadow-xl relative overflow-hidden text-center">
+                    <div class="absolute -right-8 -top-8 w-24 h-24 bg-purple-500/10 rounded-full blur-xl"></div>
+                    
+                    <div class="flex justify-between items-start mb-2">
+                        <span id="player-card-ovr" class="text-3xl font-black bg-gradient-to-r from-yellow-400 to-purple-300 bg-clip-text text-transparent">65</span>
+                        <span id="player-card-pos" class="bg-purple-800/60 text-purple-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-widest">ATA</span>
+                    </div>
+
+                    <!-- Avatar Grande e Personalizável -->
+                    <div class="my-4 relative inline-block mx-auto">
+                        <div class="w-24 h-24 rounded-full bg-slate-900 border-4 border-purple-500 flex items-center justify-center text-5xl shadow-inner relative z-10 mx-auto" id="player-avatar-large">
+                            👦
+                        </div>
+                        <div class="absolute -inset-1 rounded-full bg-gradient-to-tr from-purple-600 to-pink-500 blur opacity-40 pulse-soft"></div>
+                    </div>
+
+                    <h3 id="player-card-name" class="text-xl font-bold text-white tracking-tight mt-2">Nome do Jogador</h3>
+                    <p class="text-xs text-purple-300 flex items-center justify-center gap-1.5 mt-1">
+                        <span id="player-card-country">🇧🇷</span> • <span id="player-card-age">17 anos</span> • <span id="player-card-personality" class="font-medium">Focado</span>
+                    </p>
+
+                    <!-- Status do Clube -->
+                    <div class="mt-4 bg-slate-950/60 rounded-xl p-3 border border-purple-900/30">
+                        <p class="text-[10px] text-purple-400 font-bold uppercase tracking-wider">Clube Atual</p>
+                        <p id="player-card-club" class="text-sm font-bold text-white mt-0.5">Flamengo Sub-17</p>
+                        <p id="player-card-wage" class="text-xs text-emerald-400 font-semibold mt-0.5">Sálario: R$ 500 / semana</p>
+                    </div>
+
+                    <!-- Reputação & Valor de Mercado -->
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        <div class="bg-slate-950/40 p-2 rounded-lg border border-purple-950">
+                            <span class="text-[9px] text-purple-400 uppercase font-bold">Reputação</span>
+                            <p id="player-card-rep" class="text-xs font-bold text-purple-300">Iniciante</p>
+                        </div>
+                        <div class="bg-slate-950/40 p-2 rounded-lg border border-purple-950">
+                            <span class="text-[9px] text-purple-400 uppercase font-bold">Valor Passe</span>
+                            <p id="player-card-val" class="text-xs font-bold text-amber-400">R$ 50k</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Energia, Humor e Moral -->
+                <div class="bg-slate-900 rounded-2xl p-5 border border-purple-900/20 space-y-4 light:bg-white light:border-purple-100">
+                    <h4 class="text-xs font-bold text-purple-300 uppercase tracking-widest border-b border-purple-900/10 pb-2">Status Físico e Mental</h4>
+                    
+                    <!-- Energia -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="flex items-center gap-1"><i class="fa-solid fa-bolt text-yellow-400"></i> Energia</span>
+                            <span id="energy-text" class="text-yellow-400">100%</span>
+                        </div>
+                        <div class="w-full bg-slate-950 light:bg-purple-100 h-2 rounded-full overflow-hidden">
+                            <div id="energy-bar" class="bg-gradient-to-r from-yellow-600 to-yellow-400 h-full transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Humor / Felicidade -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="flex items-center gap-1"><i class="fa-solid fa-face-smile text-emerald-400"></i> Humor</span>
+                            <span id="mood-text" class="text-emerald-400">Excelente</span>
+                        </div>
+                        <div class="w-full bg-slate-950 light:bg-purple-100 h-2 rounded-full overflow-hidden">
+                            <div id="mood-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full transition-all duration-300" style="width: 90%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Relacionamento / Moral com Técnico -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="flex items-center gap-1"><i class="fa-solid fa-users text-purple-400"></i> Moral com Técnico & Torcida</span>
+                            <span id="moral-text" class="text-purple-400">Boa</span>
+                        </div>
+                        <div class="w-full bg-slate-950 light:bg-purple-100 h-2 rounded-full overflow-hidden">
+                            <div id="moral-bar" class="bg-gradient-to-r from-purple-600 to-purple-400 h-full transition-all duration-300" style="width: 75%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Ações Rápidas de Energia (Descanso) -->
+                    <div class="pt-2 grid grid-cols-2 gap-2">
+                        <button onclick="fazerAcao('dormir')" class="py-2 px-3 bg-slate-950 hover:bg-purple-900/20 text-slate-300 rounded-xl text-xs font-semibold border border-purple-900/30 flex items-center justify-center gap-1.5 transition-all light:bg-purple-50 light:text-slate-900">
+                            💤 Dormir (Grátis)
+                        </button>
+                        <button onclick="fazerAcao('fisioterapia')" class="py-2 px-3 bg-slate-950 hover:bg-emerald-900/20 text-slate-300 rounded-xl text-xs font-semibold border border-purple-900/30 flex items-center justify-center gap-1.5 transition-all light:bg-purple-50 light:text-slate-900">
+                            🏥 Fisioterapia (-R$150)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUNA DA DIREITA: ABAS E NAVEGAÇÃO PRINCIPAL -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- Menu de Abas do Jogo -->
+                <div class="flex overflow-x-auto gap-2 bg-slate-900 p-2 rounded-2xl border border-purple-900/20 scrollbar-none light:bg-white light:border-purple-100">
+                    <button onclick="mudarAba('carreira')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-700 hover:bg-purple-600 transition-all flex items-center gap-1.5 whitespace-nowrap" id="tab-carreira">
+                        ⚽ Carreira
+                    </button>
+                    <button onclick="mudarAba('atributos')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-purple-400 hover:bg-purple-900/20 transition-all flex items-center gap-1.5 whitespace-nowrap" id="tab-atributos">
+                        📊 Atributos
+                    </button>
+                    <button onclick="mudarAba('treinamento')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-purple-400 hover:bg-purple-900/20 transition-all flex items-center gap-1.5 whitespace-nowrap" id="tab-treinamento">
+                        🏋️ Treino
+                    </button>
+                    <button onclick="mudarAba('mercado')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-purple-400 hover:bg-purple-900/20 transition-all flex items-center gap-1.5 whitespace-nowrap" id="tab-mercado">
+                        🤝 Mercado & Sondagem
+                    </button>
+                    <button onclick="mudarAba('financas')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-purple-400 hover:bg-purple-900/20 transition-all flex items-center gap-1.5 whitespace-nowrap" id="tab-financas">
+                        🛍️ Estilo de Vida
+                    </button>
+                    <button onclick="mudarAba('estatisticas')" class="tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-purple-400 hover:bg-purple-900/20 transition-all flex items-center gap-1.5 whitespace-nowrap" id="tab-estatisticas">
+                        📈 Recordes
+                    </button>
+                </div>
+
+                <!-- CONTEÚDO DAS ABAS -->
+
+                <!-- ABA 1: CARREIRA E PRÓXIMA PARTIDA -->
+                <div id="content-carreira" class="space-y-6">
+                    <!-- Próximo Jogo e Botão de Simulação -->
+                    <div class="bg-gradient-to-r from-purple-900 to-indigo-950 p-6 rounded-3xl border border-purple-500/20 shadow-lg relative overflow-hidden">
+                        <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-[radial-gradient(circle_at_center,rgba(109,40,217,0.2),transparent_70%)] pointer-events-none"></div>
+                        <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+                            <div class="space-y-2 text-center md:text-left">
+                                <span class="bg-purple-500/20 text-purple-300 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+                                    PRÓXIMA RODADA - LIGA NACIONAL
+                                </span>
+                                <h3 class="text-2xl font-black text-white">Pronto para entrar em Campo?</h3>
+                                <p class="text-xs text-purple-200">A torcida aguarda ansiosa. Garanta uma boa nota!</p>
+                            </div>
+
+                            <div class="flex items-center gap-4 bg-slate-950/60 p-4 rounded-2xl border border-purple-900/30">
+                                <div class="text-center">
+                                    <span id="club-home-badge" class="text-2xl">🛡️</span>
+                                    <p id="club-home-name" class="text-[11px] font-bold text-slate-200 w-20 truncate mt-1">Seu Time</p>
+                                </div>
+                                <span class="text-xs font-black text-purple-400">VS</span>
+                                <div class="text-center">
+                                    <span id="club-away-badge" class="text-2xl">👹</span>
+                                    <p id="club-away-name" class="text-[11px] font-bold text-slate-200 w-20 truncate mt-1">Rival</p>
+                                </div>
+                            </div>
+
+                            <button onclick="jogarPartida()" class="w-full md:w-auto px-8 py-4 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-slate-950 font-extrabold rounded-2xl shadow-lg shadow-yellow-500/20 hover:shadow-yellow-400/30 hover:-translate-y-0.5 transition-all text-sm uppercase tracking-wider">
+                                Jogar Partida ⚡
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Missões Diárias / Objetivos Semanais -->
+                    <div class="bg-slate-900 rounded-2xl p-5 border border-purple-900/20 space-y-4 light:bg-white light:border-purple-100">
+                        <h4 class="text-sm font-bold text-white light:text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-purple-400"></i> Objetivos da Temporada
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="objectives-list">
+                            <!-- JS vai preencher -->
+                        </div>
+                    </div>
+
+                    <!-- Patrocinadores Disponíveis -->
+                    <div class="bg-slate-900 rounded-2xl p-5 border border-purple-900/20 space-y-4 light:bg-white light:border-purple-100">
+                        <h4 class="text-sm font-bold text-white light:text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-handshake text-purple-400"></i> Contratos de Patrocínio
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="sponsors-list">
+                            <!-- JS vai preencher -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 2: ATRIBUTOS DO JOGADOR -->
+                <div id="content-atributos" class="hidden space-y-6">
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-purple-900/20 light:bg-white light:border-purple-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-lg font-bold text-white light:text-slate-900">Evolução Fisiológica e Técnica</h3>
+                            <span class="text-xs text-purple-400 font-bold" id="ovr-desc">Média Geral (OVR): 65</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="stats-grid">
+                            <!-- Preenchido pelo JS (Velocidade, Finalização, Passe, etc.) -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 3: TREINAMENTO -->
+                <div id="content-treinamento" class="hidden space-y-6">
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-purple-900/20 light:bg-white light:border-purple-100">
+                        <h3 class="text-lg font-bold text-white light:text-slate-900 mb-4">Academia & Campos de Treino</h3>
+                        <p class="text-xs text-slate-400 mb-6">Escolha o plano de treino do dia. Cada treino aumenta atributos, mas consome energia.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="training-grid">
+                            <!-- Preenchido via JS com treinos específicos -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 4: MERCADO / PROPOSTAS (ATUALIZADA COM SONDAGEM ATIVA!) -->
+                <div id="content-mercado" class="hidden space-y-6">
+                    <!-- Propostas Recebidas -->
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-purple-900/20 light:bg-white light:border-purple-100">
+                        <h3 class="text-lg font-bold text-white light:text-slate-900 mb-2">📥 Propostas de Contrato Ativas</h3>
+                        <p class="text-xs text-slate-400 mb-4">Ofertas formais que você pode aceitar imediatamente para mudar de clube.</p>
+
+                        <div class="space-y-4" id="offers-list">
+                            <!-- JS vai preencher com propostas -->
+                        </div>
+                    </div>
+
+                    <!-- Sondagem Ativa (NOVO!) -->
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-purple-900/20 light:bg-white light:border-purple-100">
+                        <h3 class="text-lg font-bold text-white light:text-slate-900 mb-2">🔍 Sondar e Cavar Vaga em Clubes</h3>
+                        <p class="text-xs text-slate-400 mb-4">Envie seu empresário para conversar com os diretores de outros clubes. Se o seu OVR atender ao requisito, eles enviarão uma proposta!</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="sondar-list">
+                            <!-- JS vai preencher com a lista de todos os clubes do jogo para negociação livre -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 5: FINANÇAS / ESTILO DE VIDA -->
+                <div id="content-financas" class="hidden space-y-6">
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-purple-900/20 light:bg-white light:border-purple-100">
+                        <h3 class="text-lg font-bold text-white light:text-slate-900 mb-2">Estilo de Vida & Investimentos</h3>
+                        <p class="text-xs text-slate-400 mb-6">Gaste seu dinheiro em itens que melhoram sua energia ou aceleram seu ganho de reputação e bônus.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="finance-grid">
+                            <!-- JS vai preencher com opções de compras de luxo -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 6: ESTATÍSTICAS E CONQUISTAS -->
+                <div id="content-estatisticas" class="hidden space-y-6">
+                    <!-- Estatísticas de Carreira -->
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-purple-900/20 light:bg-white light:border-purple-100">
+                        <h3 class="text-lg font-bold text-white light:text-slate-900 mb-4">Resumo da Carreira</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                            <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/20 light:bg-purple-50">
+                                <span class="text-xs text-purple-400">Partidas</span>
+                                <p id="stats-matches" class="text-2xl font-black text-white light:text-purple-900">0</p>
+                            </div>
+                            <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/20 light:bg-purple-50">
+                                <span class="text-xs text-purple-400">Gols Marcados</span>
+                                <p id="stats-goals" class="text-2xl font-black text-white light:text-purple-900">0</p>
+                            </div>
+                            <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/20 light:bg-purple-50">
+                                <span class="text-xs text-purple-400">Assistências</span>
+                                <p id="stats-assists" class="text-2xl font-black text-white light:text-purple-900">0</p>
+                            </div>
+                            <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/20 light:bg-purple-50">
+                                <span class="text-xs text-purple-400">Média Notas</span>
+                                <p id="stats-rating" class="text-2xl font-black text-white light:text-purple-900">0.0</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mt-4 text-center">
+                            <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/20 light:bg-purple-50">
+                                <span class="text-xs text-purple-400">Cartões Amarelos / Vermelhos</span>
+                                <p id="stats-cards" class="text-lg font-bold text-white light:text-purple-900">0 / 0</p>
+                            </div>
+                            <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/20 light:bg-purple-50">
+                                <span class="text-xs text-purple-400">Títulos de Liga</span>
+                                <p id="stats-titles" class="text-lg font-bold text-white light:text-purple-900">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sistema de Conquistas -->
+                    <div class="bg-slate-900 rounded-2xl p-6 border border-purple-900/20 light:bg-white light:border-purple-100">
+                        <h3 class="text-lg font-bold text-white light:text-slate-900 mb-4">Galeria de Conquistas</h3>
+                        <div class="space-y-3" id="achievements-list">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TELA 4: SIMULAÇÃO DA PARTIDA -->
+        <section id="screen-match" class="hidden py-6 max-w-4xl mx-auto w-full">
+            <div class="bg-slate-900 rounded-3xl p-6 md:p-8 border-2 border-purple-500 shadow-2xl relative overflow-hidden">
+                <!-- Placar do Jogo -->
+                <div class="flex justify-between items-center bg-slate-950/80 p-6 rounded-2xl border border-purple-900/30 text-center">
+                    <div class="w-1/3">
+                        <span id="match-home-badge" class="text-4xl">🛡️</span>
+                        <h4 id="match-home-name" class="font-extrabold text-white text-base mt-2 truncate">Time Casa</h4>
+                    </div>
+                    <div class="w-1/3 space-y-1">
+                        <div class="text-3xl font-black text-white flex justify-center gap-4">
+                            <span id="match-score-home">0</span>
+                            <span class="text-purple-500">:</span>
+                            <span id="match-score-away">0</span>
+                        </div>
+                        <div class="text-[11px] font-bold text-purple-400 uppercase tracking-widest" id="match-minute">0' MIN</div>
+                    </div>
+                    <div class="w-1/3">
+                        <span id="match-away-badge" class="text-4xl">👹</span>
+                        <h4 id="match-away-name" class="font-extrabold text-white text-base mt-2 truncate">Time Fora</h4>
+                    </div>
+                </div>
+
+                <!-- Narrador / Eventos da Partida em tempo real -->
+                <div class="my-6 bg-slate-950 p-6 rounded-2xl border border-purple-900/40 h-64 overflow-y-auto flex flex-col gap-3" id="match-narrator">
+                    <!-- Logs da partida inseridos em tempo real -->
+                </div>
+
+                <!-- Minhas Estatísticas de Partida Atuais -->
+                <div class="grid grid-cols-4 gap-2 text-center bg-slate-950/50 p-4 rounded-xl border border-purple-900/20">
+                    <div>
+                        <span class="text-[10px] text-purple-400 block font-bold">GOLS</span>
+                        <span id="match-stats-goals" class="text-lg font-black text-white">0</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-purple-400 block font-bold">ASSISTÊNCIAS</span>
+                        <span id="match-stats-assists" class="text-lg font-black text-white">0</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-purple-400 block font-bold">CHUTES</span>
+                        <span id="match-stats-shots" class="text-lg font-black text-white">0</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-purple-400 block font-bold">NOTA</span>
+                        <span id="match-stats-rating" class="text-lg font-black text-yellow-400">6.0</span>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação na Partida -->
+                <div class="mt-6 flex gap-4 justify-between" id="match-controls">
+                    <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-notch fa-spin text-purple-500"></i> Simulação automatizada inteligente ocorrendo...
+                    </span>
+                    <button onclick="pularPartida()" class="px-5 py-2.5 bg-purple-800 hover:bg-purple-700 text-xs font-bold text-white rounded-xl transition-all">
+                        Pular Simulação ⏩
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TELA 5: COLETIVA DE IMPRENSA / EVENTO DE ENTREVISTA -->
+        <section id="screen-interview" class="hidden py-6 max-w-2xl mx-auto w-full">
+            <div class="bg-gradient-to-b from-slate-900 to-purple-950 rounded-3xl p-6 md:p-8 border-2 border-purple-500/50 shadow-2xl space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest">Coletiva de Imprensa</span>
+                    <h3 class="text-xl font-bold text-white" id="interview-reporter">Repórter da Fox Sports</h3>
+                    <p class="text-sm italic text-slate-300" id="interview-question">"Pergunta da Imprensa sobre seu comportamento..."</p>
+                </div>
+
+                <div class="w-full h-40 bg-slate-950 rounded-2xl flex items-center justify-center border border-purple-900/30 overflow-hidden relative">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-30" style="background-image: url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&q=80&w=600');"></div>
+                    <div class="relative z-10 text-center">
+                        <span class="text-5xl">🎙️</span>
+                        <p class="text-[10px] text-purple-300 uppercase tracking-widest font-bold mt-2">Sua coletiva pós-jogo</p>
+                    </div>
+                </div>
+
+                <!-- Alternativas de resposta -->
+                <div class="space-y-3" id="interview-options">
+                    <!-- Geradas Dinamicamente via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- NOTIFICAÇÕES FLOATING BANNER -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-10 opacity-0 transition-all duration-300 bg-slate-900 border border-purple-500/40 text-slate-100 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <span id="toast-icon">✨</span>
+        <p id="toast-message" class="text-xs font-bold"></p>
+    </div>
+
+    <!-- RODAPÉ -->
+    <footer class="border-t border-purple-900/30 bg-slate-950 py-4 text-center text-[11px] text-purple-400 mt-8">
+        <p>&copy; 2026 FraFut.com - Desenvolvido para navegadores modernos com o máximo em jogabilidade.</p>
+        <p class="mt-1 text-slate-600">Simulador premium de gerenciamento de carreira de futebol.</p>
+    </footer>
+
+    <!-- LOGICA DO JOGO JAVASCRIPT -->
+    <script>
+        // --- BASE DE DADOS DO JOGO (CLUBES & NOMES) ---
+        const Clubes = [
+            { nome: "Flamengo", escudo: "🔴", reputacao: 3, cores: "Vermelho/Preto", salarioBase: 600 },
+            { nome: "Palmeiras", escudo: "🟢", reputacao: 3, cores: "Verde/Branco", salarioBase: 600 },
+            { nome: "Real Madrid", escudo: "👑", reputacao: 5, cores: "Branco", salarioBase: 12000 },
+            { nome: "Manchester City", escudo: "🩵", reputacao: 5, cores: "Azul Claro", salarioBase: 14000 },
+            { nome: "Barcelona", escudo: "🔵", reputacao: 5, cores: "Azul/Grená", salarioBase: 10000 },
+            { nome: "Paris Saint-Germain", escudo: "🗼", reputacao: 5, cores: "Azul Escuro", salarioBase: 15000 },
+            { nome: "Boca Juniors", escudo: "🟡", reputacao: 2, cores: "Azul/Amarelo", salarioBase: 1500 },
+            { nome: "Al-Hilal", escudo: "🇸🇦", reputacao: 4, cores: "Azul", salarioBase: 25000 },
+            { nome: "Inter de Milão", escudo: "🐍", reputacao: 4, cores: "Azul/Preto", salarioBase: 8000 },
+            { nome: "Bayern de Munique", escudo: "🛡️", reputacao: 5, cores: "Vermelho", salarioBase: 11000 }
+        ];
+
+        const Rivais = [
+            { nome: "Vasco da Gama", escudo: "💢" },
+            { nome: "Corinthians", escudo: "🦅" },
+            { nome: "Atlético de Madrid", escudo: "🐻" },
+            { nome: "Manchester United", escudo: "😈" },
+            { nome: "Espanyol", escudo: "🐦" },
+            { nome: "Olympique de Marseille", escudo: "⛵" },
+            { nome: "River Plate", escudo: "🐔" },
+            { nome: "Al-Nassr", escudo: "🌙" },
+            { nome: "Milan", escudo: "👹" },
+            { nome: "Borussia Dortmund", escudo: "🐝" }
+        ];
+
+        const NoticiasFicticias = [
+            "Futebol do atleta foi elogiado por analistas da televisão internacional.",
+            "Técnico ressalta disciplina do atleta nos treinamentos coletivos.",
+            "Torcida rival cria cartazes irônicos contra a jovem promessa.",
+            "Grandes marcas buscam novo garoto propaganda na Liga."
+        ];
+
+        // --- ESTADO INICIAL DO JOGADOR ---
+        let Player = {
+            nome: "Jogador",
+            idade: 17,
+            nacionalidade: "Brasil",
+            pe: "Destro",
+            posicao: "Atacante",
+            personalidade: "Focado",
+            nivel: 1,
+            xp: 0,
+            xpParaNivel: 100,
+            
+            // Atributos base
+            atributos: {
+                velocidade: 55,
+                finalizacao: 55,
+                passe: 50,
+                drible: 52,
+                cruzamento: 48,
+                defesa: 30,
+                marcacao: 30,
+                forca: 50,
+                resistencia: 60,
+                inteligencia: 55,
+                posicionamento: 52,
+                lideranca: 40
+            },
+            
+            energia: 100,
+            humor: 85,
+            moral: 70,
+            saldo: 1000,
+            valorMercado: 150000,
+            clube: "Flamengo Sub-17",
+            indiceClube: 0,
+            reputacaoNivel: "Promessa Local",
+            reputacaoXP: 10,
+            
+            // Estatísticas acumuladas
+            partidas: 0,
+            gols: 0,
+            assistencias: 0,
+            cartoesAmarelos: 0,
+            cartoesVermelhos: 0,
+            titulos: 0,
+            notasSoma: 0,
+            patrocinadores: [],
+            estiloVida: [],
+            conquistas: [],
+            
+            // Propostas guardadas no mercado
+            propostasAtivas: []
+        };
+
+        // --- SISTEMA DE MERCADORIAS (ESTILO DE VIDA) ---
+        const LojaEstiloVida = [
+            { id: "casa_comum", nome: "Apartamento em Copacabana", preco: 250000, icone: "🏢", bonus: "Efeito de descanso +10% de energia" },
+            { id: "carro_popular", nome: "Carro Esportivo de entrada", preco: 80000, icone: "🚗", bonus: "Moral com a torcida aumenta mais rápido" },
+            { id: "personal_trainer", nome: "Contratar Preparador Físico Particular", preco: 5000, icone: "🏋️", bonus: "Evolução de treino físico em +20%" },
+            { id: "nutricionista", nome: "Nutricionista Particular", preco: 3000, icone: "🥗", bonus: "Consumo de energia reduzido em 5% por jogo" },
+            { id: "empresario_gold", nome: "Contratar Super Empresário", preco: 15000, icone: "💼", bonus: "Recebe propostas de clubes maiores" },
+            { id: "mansao", nome: "Mansão em Milão", preco: 1200000, icone: "🏰", bonus: "Multiplicador de Reputação de Luxo (+30%)" }
+        ];
+
+        // --- SISTEMA DE TREINO ---
+        const ListaTreinos = [
+            { nome: "Treino de Velocidade", custoEnergia: 25, bonusAtributo: "velocidade", emoji: "🏃" },
+            { nome: "Treino de Finalização", custoEnergia: 30, bonusAtributo: "finalizacao", emoji: "⚽" },
+            { nome: "Academia de Passe", custoEnergia: 20, bonusAtributo: "passe", emoji: "🎯" },
+            { nome: "Sessão de Dribles", custoEnergia: 25, bonusAtributo: "drible", emoji: "⚡" },
+            { nome: "Treino Tático", custoEnergia: 15, bonusAtributo: "posicionamento", emoji: "📋" },
+            { nome: "Treino Físico (Força)", custoEnergia: 35, bonusAtributo: "forca", emoji: "💪" }
+        ];
+
+        // --- SISTEMA DE CONQUISTAS ---
+        const ConquistasDoJogo = [
+            { id: "primeiro_gol", nome: "Primeiro Grito", descricao: "Marque o seu primeiro gol profissional.", conquistada: false, premio: 1000 },
+            { id: "craque", nome: "Dono do Jogo", descricao: "Consiga nota 9.5 ou superior em uma partida.", conquistada: false, premio: 5000 },
+            { id: "ricaço", nome: "Ostentação", descricao: "Acumule R$ 500.000 em conta corrente.", conquistada: false, premio: 10000 },
+            { id: "lenda", nome: "Lenda Internacional", descricao: "Chegue à reputação 'Estrela Internacional'.", conquistada: false, premio: 50000 },
+            { id: "milionario", nome: "Primeiro Milhão", descricao: "Atinja um Valor de Mercado de R$ 1.000.000.", conquistada: false, premio: 25000 }
+        ];
+
+        // --- EVENTOS INTERATIVOS DE IMPRENSA ---
+        const EntrevistasImprensa = [
+            {
+                reporter: "Globo Esporte",
+                pergunta: "Você foi o destaque da última partida, mas surgiram rumores de insatisfação interna. Qual seu recado para o técnico?",
+                opcoes: [
+                    { texto: "O comandante é excelente, sempre me dá total suporte.", efeito: { moral: 15, humor: 5, reputacao: 5 } },
+                    { texto: "Prefiro mostrar meu valor no campo em vez de falar.", efeito: { moral: 5, humor: 10, reputacao: 0 } },
+                    { texto: "Mereço ser titular em todas as partidas da temporada.", efeito: { moral: -20, humor: 20, reputacao: 15 } }
+                ]
+            },
+            {
+                reporter: "ESPN Brasil",
+                pergunta: "Algumas marcas de luxo estão associando sua imagem a festas no final de semana. Isso atrapalha?",
+                opcoes: [
+                    { texto: "Minha vida privada é focada em repouso e trabalho.", efeito: { moral: 10, humor: -5, reputacao: 5 } },
+                    { texto: "Gosto de aproveitar a juventude, os resultados aparecem no gramado.", efeito: { moral: -10, humor: 15, reputacao: 25 } }
+                ]
+            }
+        ];
+
+        // --- INICIALIZAÇÃO AO CARREGAR PÁGINA ---
+        window.onload = function() {
+            // Verificar se existe jogo salvo
+            if(localStorage.getItem('FraFut_Save_v1')) {
+                document.getElementById('btn-load-game').classList.remove('hidden');
+                let savedData = JSON.parse(localStorage.getItem('FraFut_Save_v1'));
+                document.getElementById('saved-player-name').innerText = savedData.nome;
+            }
+            gerarRankingFicticio();
+            popularListaClubesIniciais();
+        };
+
+        // Preenche o select de clubes iniciais na tela de criação de jogador
+        function popularListaClubesIniciais() {
+            const selectElement = document.getElementById('input-starting-club');
+            selectElement.innerHTML = '';
+            
+            Clubes.forEach((clube, index) => {
+                // Apenas clubes de menor/média reputação (Sub-17/Base) de início para manter o realismo
+                let nomeTimeExibido = `${clube.nome} Sub-17`;
+                if(clube.reputacao >= 5) {
+                    nomeTimeExibido = `${clube.nome} Sub-19 (Base Europeia)`;
+                }
+                selectElement.innerHTML += `
+                    <option value="${index}">${clube.escudo} ${nomeTimeExibido} (Salário Base: R$ ${clube.salarioBase})</option>
+                `;
+            });
+        }
+
+        // --- SISTEMA DE TEMA CLARO/ESCURO ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                icon.className = "fa-solid fa-moon";
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                icon.className = "fa-solid fa-sun";
+            }
+        }
+
+        // --- NAVEGAÇÃO DE TELAS ---
+        function mostrarTela(id) {
+            const telas = ['screen-home', 'screen-create', 'screen-dashboard', 'screen-match', 'screen-interview'];
+            telas.forEach(tela => {
+                document.getElementById(tela).classList.add('hidden');
+            });
+            document.getElementById(id).classList.remove('hidden');
+
+            if (id === 'screen-dashboard') {
+                document.getElementById('top-bar-stats').classList.remove('hidden');
+            } else {
+                document.getElementById('top-bar-stats').classList.add('hidden');
+            }
+        }
+
+        function voltarAoInicio() {
+            mostrarTela('screen-home');
+        }
+
+        function irParaCriacao() {
+            mostrarTela('screen-create');
+        }
+
+        // --- SALVAR/CARREGAR JOGO ---
+        function salvarJogo() {
+            localStorage.setItem('FraFut_Save_v1', JSON.stringify(Player));
+            exibirToast("💾 Jogo salvo com sucesso!", "success");
+        }
+
+        function carregarJogoSalvo() {
+            let data = localStorage.getItem('FraFut_Save_v1');
+            if(data) {
+                Player = JSON.parse(data);
+                // Garantir que propostasAtivas exista no save antigo
+                if(!Player.propostasAtivas) Player.propostasAtivas = [];
+                atualizarInterfaceDashboard();
+                mostrarTela('screen-dashboard');
+                exibirToast("📂 Carreira carregada!", "success");
+            }
+        }
+
+        // --- TOAST NOTIFICATIONS ---
+        function exibirToast(mensagem, tipo = "info") {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+            
+            msg.innerText = mensagem;
+            icon.innerText = tipo === "success" ? "✅" : tipo === "warning" ? "⚠️" : "✨";
+            
+            toast.classList.remove('opacity-0', 'translate-y-10');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-10');
+            }, 3000);
+        }
+
+        // --- PROCESSO DE CRIAÇÃO DO JOGADOR ---
+        function salvarCriacaoJogador(event) {
+            event.preventDefault();
+            
+            const nome = document.getElementById('input-name').value;
+            const idade = parseInt(document.getElementById('input-age').value);
+            const country = document.getElementById('input-country').value;
+            const pe = document.querySelector('input[name="foot"]:checked').value;
+            const position = document.querySelector('input[name="position"]:checked').value;
+            const personality = document.getElementById('input-personality').value;
+            const startingClubIndex = parseInt(document.getElementById('input-starting-club').value);
+
+            // Resetar e aplicar dados customizados
+            Player.nome = nome;
+            Player.idade = idade;
+            Player.nacionalidade = country;
+            Player.pe = pe;
+            Player.posicao = position;
+            Player.personalidade = personality;
+            
+            // Atributos de acordo com a posição
+            if(position === "Atacante") {
+                Player.atributos.velocidade = 68;
+                Player.atributos.finalizacao = 65;
+                Player.atributos.drible = 62;
+                Player.atributos.defesa = 15;
+            } else if (position === "Meio-Campista") {
+                Player.atributos.passe = 68;
+                Player.atributos.cruzamento = 60;
+                Player.atributos.drible = 60;
+                Player.atributos.defesa = 35;
+            } else if (position === "Defensor") {
+                Player.atributos.defesa = 68;
+                Player.atributos.marcacao = 65;
+                Player.atributos.forca = 62;
+                Player.atributos.finalizacao = 20;
+            } else if (position === "Goleiro") {
+                Player.atributos.defesa = 75;
+                Player.atributos.posicionamento = 65;
+                Player.atributos.lideranca = 55;
+                Player.atributos.velocidade = 30;
+            }
+
+            // Aplicar clube inicial escolhido livremente
+            const clubeEscolhido = Clubes[startingClubIndex];
+            Player.clube = clubeEscolhido.reputacao >= 5 ? `${clubeEscolhido.nome} Sub-19` : `${clubeEscolhido.nome} Sub-17`;
+            Player.indiceClube = startingClubIndex;
+
+            Player.saldo = 1200;
+            Player.energia = 100;
+            Player.partidas = 0;
+            Player.gols = 0;
+            Player.assistencias = 0;
+            Player.notasSoma = 0;
+            Player.propostasAtivas = [];
+
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            mostrarTela('screen-dashboard');
+            exibirToast(`⚽ Contrato de Base Assinado! Bem-vindo ao ${Player.clube}, ${nome}!`, "success");
+        }
+
+        // --- SISTEMA DE RATING (CÁLCULO OVR) ---
+        function calcularOVR() {
+            let at = Player.atributos;
+            let media = (at.velocidade + at.finalizacao + at.passe + at.drible + at.cruzamento + at.defesa + at.marcacao + at.forca + at.resistencia + at.inteligencia + at.posicionamento + at.lideranca) / 12;
+            return Math.round(media);
+        }
+
+        // --- ATUALIZAÇÃO DA INTERFACE DO DASHBOARD ---
+        function atualizarInterfaceDashboard() {
+            const ovr = calcularOVR();
+            
+            // Dados Esquerda
+            document.getElementById('player-card-ovr').innerText = ovr;
+            document.getElementById('player-card-pos').innerText = Player.posicao.substring(0,3).toUpperCase();
+            document.getElementById('player-card-name').innerText = Player.nome;
+            document.getElementById('player-card-country').innerText = obterBandeira(Player.nacionalidade);
+            document.getElementById('player-card-age').innerText = `${Player.idade} anos`;
+            document.getElementById('player-card-personality').innerText = Player.personalidade;
+            document.getElementById('player-card-club').innerText = Player.clube;
+            document.getElementById('player-card-wage').innerText = `Salário: R$ ${formatarMilhar(calcularSalario())} / partida`;
+            document.getElementById('player-card-rep').innerText = Player.reputacaoNivel;
+            document.getElementById('player-card-val').innerText = `R$ ${formatarMilhar(Player.valorMercado)}`;
+
+            // Avatar grande
+            document.getElementById('player-avatar-large').innerText = Player.posicao === "Atacante" ? "🎯" : Player.posicao === "Meio-Campista" ? "🪄" : "🛡️";
+
+            // Barras superiores
+            document.getElementById('energy-bar-top').style.width = `${Player.energia}%`;
+            document.getElementById('energy-text-top').innerText = `${Player.energia}%`;
+            document.getElementById('balance-top').innerText = `R$ ${formatarMilhar(Player.saldo)}`;
+            document.getElementById('club-top').innerText = Player.clube;
+
+            // Barras lateral esquerda
+            document.getElementById('energy-bar').style.width = `${Player.energia}%`;
+            document.getElementById('energy-text').innerText = `${Player.energia}%`;
+            
+            document.getElementById('mood-bar').style.width = `${Player.humor}%`;
+            document.getElementById('mood-text').innerText = Player.humor > 80 ? "Excelente" : Player.humor > 50 ? "Estável" : "Irritado";
+
+            document.getElementById('moral-bar').style.width = `${Player.moral}%`;
+            document.getElementById('moral-text').innerText = Player.moral > 80 ? "Altíssima" : Player.moral > 40 ? "Razoável" : "Baixa";
+
+            // Nome mini
+            document.getElementById('player-name-mini').innerText = Player.nome;
+
+            // Atualiza conteúdos de Abas Ativas
+            renderizarAtributos();
+            renderizarTreinos();
+            renderizarEstiloVida();
+            renderizarPropostas();
+            renderizarEstatisticas();
+            renderizarObjetivos();
+            renderizarPatrocinadores();
+
+            // Configura próximo oponente do painel do jogo
+            document.getElementById('club-home-name').innerText = Player.clube;
+            let rival = Rivais[Player.partidas % Rivais.length];
+            document.getElementById('club-away-name').innerText = rival.nome;
+            document.getElementById('club-away-badge').innerText = rival.escudo;
+        }
+
+        // --- RENDERIZADORES DE ABAS ---
+
+        // Aba 1: Objetivos
+        function renderizarObjetivos() {
+            const container = document.getElementById('objectives-list');
+            container.innerHTML = `
+                <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/30 flex justify-between items-center light:bg-purple-50">
+                    <div>
+                        <p class="font-bold text-xs text-slate-100 light:text-slate-900">Treinar o Corpo</p>
+                        <p class="text-[11px] text-slate-400">Garantir força física acima de 65.</p>
+                    </div>
+                    <span class="text-xs font-bold ${Player.atributos.forca >= 65 ? 'text-emerald-400' : 'text-yellow-400'}">
+                        ${Player.atributos.forca >= 65 ? 'Concluído' : `${Player.atributos.forca}/65`}
+                    </span>
+                </div>
+                <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/30 flex justify-between items-center light:bg-purple-50">
+                    <div>
+                        <p class="font-bold text-xs text-slate-100 light:text-slate-900">Goleador Supremo</p>
+                        <p class="text-[11px] text-slate-400">Chegar a marca de 5 gols marcados na carreira.</p>
+                    </div>
+                    <span class="text-xs font-bold ${Player.gols >= 5 ? 'text-emerald-400' : 'text-yellow-400'}">
+                        ${Player.gols >= 5 ? 'Concluído' : `${Player.gols}/5`}
+                    </span>
+                </div>
+            `;
+        }
+
+        // Aba 1: Patrocinadores
+        function renderizarPatrocinadores() {
+            const container = document.getElementById('sponsors-list');
+            container.innerHTML = '';
+            
+            const marcas = [
+                { nome: "NikFut Sports", exigenciaRep: 20, valor: 800, emoji: "👟" },
+                { nome: "PumaGamer", exigenciaRep: 50, valor: 2500, emoji: "🐾" },
+                { nome: "Adidex Premium", exigenciaRep: 100, valor: 6000, emoji: "📐" }
+            ];
+
+            marcas.forEach(marca => {
+                const possui = Player.patrocinadores.includes(marca.nome);
+                const liberado = Player.reputacaoXP >= marca.exigenciaRep;
+
+                container.innerHTML += `
+                    <div class="bg-slate-950/60 p-4 rounded-xl border ${possui ? 'border-emerald-500' : 'border-purple-900/20'} text-center space-y-2 light:bg-purple-50">
+                        <span class="text-2xl">${marca.emoji}</span>
+                        <h5 class="text-xs font-bold text-white light:text-slate-950">${marca.nome}</h5>
+                        <p class="text-[10px] text-slate-400">Exige: ${marca.exigenciaRep} Rep.</p>
+                        <p class="text-xs text-emerald-400 font-bold">R$ ${marca.valor}/partida</p>
+                        ${possui ? 
+                            `<span class="text-[10px] text-emerald-400 font-bold block">Assinado</span>` : 
+                            (liberado ? 
+                                `<button onclick="assinarPatrocinio('${marca.nome}')" class="w-full py-1.5 bg-purple-700 hover:bg-purple-600 rounded-lg text-[10px] font-bold text-white transition-all">Assinar</button>` : 
+                                `<span class="text-[10px] text-slate-500 block">Bloqueado</span>`
+                            )
+                        }
+                    </div>
+                `;
+            });
+        }
+
+        // Aba 2: Atributos
+        function renderizarAtributos() {
+            const container = document.getElementById('stats-grid');
+            container.innerHTML = '';
+            
+            Object.keys(Player.atributos).forEach(key => {
+                const valor = Player.atributos[key];
+                container.innerHTML += `
+                    <div class="space-y-1 bg-slate-950/40 p-3 rounded-xl border border-purple-950 light:bg-purple-50">
+                        <div class="flex justify-between text-xs">
+                            <span class="capitalize font-semibold text-slate-300 light:text-slate-800">${key}</span>
+                            <span class="font-extrabold text-purple-400">${valor}</span>
+                        </div>
+                        <div class="w-full bg-slate-900 light:bg-purple-200 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-purple-500 h-full" style="width: ${valor}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Aba 3: Treinos
+        function renderizarTreinos() {
+            const container = document.getElementById('training-grid');
+            container.innerHTML = '';
+
+            ListaTreinos.forEach(treino => {
+                container.innerHTML += `
+                    <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/30 flex items-center justify-between hover:border-purple-500/40 transition-all light:bg-purple-50">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${treino.emoji}</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-white light:text-slate-900">${treino.nome}</h4>
+                                <p class="text-[10px] text-purple-400">Sobe: <span class="capitalize font-bold">${treino.bonusAtributo}</span></p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <button onclick="realizarTreino('${treino.bonusAtributo}', ${treino.custoEnergia})" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-600 rounded-lg text-[10px] font-bold text-white transition-all">
+                                Treinar (-${treino.custoEnergia}⚡)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Aba 4: Mercado (PROPOSTAS RECEBIDAS + SONDAGEM)
+        function renderizarPropostas() {
+            const containerOffers = document.getElementById('offers-list');
+            containerOffers.innerHTML = '';
+
+            // Se o jogador não tiver propostas de base automáticas e nenhuma proposta ativa, gera as automáticas
+            if (Player.propostasAtivas.length === 0) {
+                gerarPropostasAutomaticas();
+            }
+
+            if (Player.propostasAtivas.length === 0) {
+                containerOffers.innerHTML = `<p class="text-xs text-center text-slate-500 py-6">Nenhuma proposta recebida no momento. Use a aba "Sondar Clubes" abaixo para tentar negociar uma vaga!</p>`;
+            } else {
+                Player.propostasAtivas.forEach((prop, listIdx) => {
+                    containerOffers.innerHTML += `
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-purple-900/30 flex flex-col md:flex-row justify-between items-center gap-4 hover:border-purple-500/40 transition-all light:bg-purple-50">
+                            <div class="flex items-center gap-3 text-center md:text-left">
+                                <span class="text-3xl">${prop.escudo}</span>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white light:text-slate-900">${prop.clube}</h4>
+                                    <p class="text-[10px] text-slate-400">Proposta de Transferência Imediata</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 text-center md:text-right">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block">Salário por Jogo</span>
+                                    <span class="text-xs font-bold text-emerald-400">R$ ${formatarMilhar(prop.salario)}</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block">Luvas/Bônus de Assinatura</span>
+                                    <span class="text-xs font-bold text-yellow-400">R$ ${formatarMilhar(prop.bonus)}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="recusarProposta(${listIdx})" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-red-400 transition-all">
+                                        Recusar
+                                    </button>
+                                    <button onclick="aceitarProposta('${prop.clube}', ${prop.salario}, ${prop.bonus}, ${prop.index}, ${listIdx})" class="px-4 py-2 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 rounded-xl text-xs font-bold text-white transition-all shadow-md">
+                                        Assinar Contrato
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Renderizar Sondagem Ativa (Todos os clubes do jogo para solicitar transferência)
+            const containerSondagem = document.getElementById('sondar-list');
+            containerSondagem.innerHTML = '';
+
+            const ovr = calcularOVR();
+
+            Clubes.forEach((clube, index) => {
+                const jaPertence = (clube.nome === Player.clube || `${clube.nome} Sub-17` === Player.clube || `${clube.nome} Sub-19` === Player.clube);
+                
+                // Definir requisitos para propostas de forma visível
+                let reqOVR = 1;
+                if(clube.reputacao === 2) reqOVR = 55;
+                if(clube.reputacao === 3) reqOVR = 65;
+                if(clube.reputacao === 4) reqOVR = 74;
+                if(clube.reputacao === 5) reqOVR = 82;
+
+                const podeNegociar = ovr >= reqOVR && !jaPertence;
+
+                containerSondagem.innerHTML += `
+                    <div class="bg-slate-950/40 p-4 rounded-xl border ${jaPertence ? 'border-purple-600/30' : 'border-purple-900/15'} flex items-center justify-between light:bg-purple-50">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">${clube.escudo}</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-white light:text-slate-900">${clube.nome}</h4>
+                                <p class="text-[9px] text-slate-400">Prestígio: ${'★'.repeat(clube.reputacao)} • Requisito: ${reqOVR} OVR</p>
+                            </div>
+                        </div>
+                        <div>
+                            ${jaPertence ? 
+                                `<span class="text-[10px] text-purple-400 font-bold block">Seu Clube</span>` :
+                                (podeNegociar ? 
+                                    `<button onclick="cavarVagaNoClube(${index})" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-600 rounded-lg text-[10px] font-bold text-white transition-all">Sondar Clube</button>` : 
+                                    `<span class="text-[10px] text-slate-500 block">Insuficiente (OVR < ${reqOVR})</span>`
+                                )
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Gera as propostas de base que chegam com o tempo
+        function gerarPropostasAutomaticas() {
+            const ovr = calcularOVR();
+            let propostas = [];
+
+            Clubes.forEach((clube, index) => {
+                const jaPertence = (clube.nome === Player.clube || `${clube.nome} Sub-17` === Player.clube || `${clube.nome} Sub-19` === Player.clube);
+                if(!jaPertence) {
+                    let elegivel = false;
+                    if(clube.reputacao === 1) elegivel = true;
+                    if(clube.reputacao === 2 && ovr > 54) elegivel = true;
+                    if(clube.reputacao === 3 && ovr > 64) elegivel = true;
+                    if(clube.reputacao === 4 && ovr > 73) elegivel = true;
+                    if(clube.reputacao === 5 && ovr > 81) elegivel = true;
+
+                    // Chance aleatória da proposta automática surgir
+                    if(elegivel && Math.random() < 0.45) {
+                        let bonusContratacao = Math.round(clube.salarioBase * 5);
+                        propostas.push({
+                            clube: clube.reputacao >= 5 ? `${clube.nome} (Time Principal)` : `${clube.nome} Sub-19`,
+                            escudo: clube.escudo,
+                            salario: clube.salarioBase,
+                            bonus: bonusContratacao,
+                            index: index
+                        });
+                    }
+                }
+            });
+
+            Player.propostasAtivas = propostas;
+        }
+
+        // Envia empresário para cavar vaga ativa em um clube específico
+        function cavarVagaNoClube(clubeIndex) {
+            const clube = Clubes[clubeIndex];
+            const ovr = calcularOVR();
+            
+            // Gerar proposta personalizada baseada no OVR do jogador
+            let multiplicadorOVR = ovr / 60;
+            let salarioOferecido = Math.round(clube.salarioBase * multiplicadorOVR);
+            let bonusOferecido = Math.round(salarioOferecido * 4);
+
+            const novaProp = {
+                clube: clube.reputacao >= 5 ? `${clube.nome} (Time Principal)` : `${clube.nome} Sub-19`,
+                escudo: clube.escudo,
+                salario: salarioOferecido,
+                bonus: bonusOferecido,
+                index: clubeIndex
+            };
+
+            // Verificar se já não existe proposta desse clube ativa
+            const jaTem = Player.propostasAtivas.some(p => p.clube === novaProp.clube);
+            if(jaTem) {
+                exibirToast(`📣 Você já tem uma negociação em andamento com o ${clube.nome}!`, "warning");
+                return;
+            }
+
+            Player.propostasAtivas.unshift(novaProp); // Adiciona no início da lista
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            exibirToast(`🎯 Sucesso! Diretores do ${clube.nome} se interessaram pelo seu projeto e enviaram uma proposta!`, "success");
+        }
+
+        function recusarProposta(listIdx) {
+            Player.propostasAtivas.splice(listIdx, 1);
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            exibirToast("❌ Proposta recusada com sucesso.", "info");
+        }
+
+        // Aba 5: Estilo de Vida
+        function renderizarEstiloVida() {
+            const container = document.getElementById('finance-grid');
+            container.innerHTML = '';
+
+            LojaEstiloVida.forEach(item => {
+                const comprado = Player.estiloVida.includes(item.id);
+
+                container.innerHTML += `
+                    <div class="bg-slate-950/60 p-4 rounded-xl border ${comprado ? 'border-purple-600/60' : 'border-purple-900/20'} flex flex-col justify-between hover:border-purple-500/40 transition-all light:bg-purple-50">
+                        <div class="flex gap-3 mb-3">
+                            <span class="text-3xl bg-slate-900 p-2.5 rounded-xl border border-purple-900/30">${item.icone}</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-white light:text-slate-900">${item.nome}</h4>
+                                <p class="text-[10px] text-purple-400 italic font-medium mt-0.5">${item.bonus}</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-purple-900/10">
+                            <span class="text-xs font-bold text-emerald-400">R$ ${formatarMilhar(item.preco)}</span>
+                            ${comprado ? 
+                                `<span class="bg-purple-900/40 border border-purple-700/40 text-[10px] text-purple-300 font-bold px-2 py-1 rounded-lg">Comprado</span>` : 
+                                `<button onclick="comprarItem('${item.id}', ${item.preco})" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-600 rounded-lg text-[10px] font-bold text-white transition-all">Adquirir</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Aba 6: Recordes e Conquistas
+        function renderizarEstatisticas() {
+            document.getElementById('stats-matches').innerText = Player.partidas;
+            document.getElementById('stats-goals').innerText = Player.gols;
+            document.getElementById('stats-assists').innerText = Player.assistencias;
+            
+            const media = Player.partidas > 0 ? (Player.notasSoma / Player.partidas).toFixed(2) : "0.0";
+            document.getElementById('stats-rating').innerText = media;
+
+            document.getElementById('stats-cards').innerText = `${Player.cartoesAmarelos} / ${Player.cartoesVermelhos}`;
+            document.getElementById('stats-titles').innerText = Player.titulos;
+
+            // Galeria de Conquistas
+            const cList = document.getElementById('achievements-list');
+            cList.innerHTML = '';
+
+            ConquistasDoJogo.forEach(conq => {
+                const conquistada = Player.conquistas.includes(conq.id);
+
+                cList.innerHTML += `
+                    <div class="p-3 rounded-xl border ${conquistada ? 'bg-gradient-to-r from-purple-950 to-indigo-950/40 border-purple-500/50' : 'bg-slate-950/20 border-purple-900/10 opacity-60'} flex justify-between items-center light:bg-purple-50">
+                        <div>
+                            <p class="text-xs font-bold text-slate-100 light:text-slate-900 flex items-center gap-1.5">
+                                ${conquistada ? '🏆' : '🔒'} ${conq.nome}
+                            </p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${conq.descricao}</p>
+                        </div>
+                        <span class="text-[10px] font-semibold text-emerald-400">
+                            +R$ ${formatarMilhar(conq.premio)}
+                        </span>
+                    </div>
+                `;
+            });
+        }
+
+        // --- MUDANÇA DE ABAS ---
+        function mudarAba(aba) {
+            const abas = ['carreira', 'atributos', 'treinamento', 'mercado', 'financas', 'estatisticas'];
+            abas.forEach(item => {
+                document.getElementById(`content-${item}`).classList.add('hidden');
+                document.getElementById(`tab-${item}`).className = "tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-purple-400 hover:bg-purple-900/20 transition-all flex items-center gap-1.5 whitespace-nowrap";
+            });
+
+            document.getElementById(`content-${aba}`).classList.remove('hidden');
+            document.getElementById(`tab-${aba}`).className = "tab-btn px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-700 hover:bg-purple-600 transition-all flex items-center gap-1.5 whitespace-nowrap";
+        }
+
+        // --- JOGAR PARTIDA (SIMULAÇÃO REALISTA COM LANCES EM TEMPO REAL) ---
+        let matchInterval;
+        let matchState = {
+            golsCasa: 0,
+            golsFora: 0,
+            meusGols: 0,
+            minhasAssists: 0,
+            meusChutes: 0,
+            minhaNota: 6.0,
+            minuto: 0,
+            eventos: [],
+            rivalNome: "",
+            rivalEscudo: "",
+            meuTimeNome: "",
+            meuTimeEscudo: ""
+        };
+
+        function jogarPartida() {
+            if(Player.energia < 30) {
+                exibirToast("🔋 Energia muito baixa! Durma ou faça fisioterapia antes do jogo.", "warning");
+                return;
+            }
+
+            // Consumir energia base da partida
+            let taxaConsumo = Player.estiloVida.includes("nutricionista") ? 23 : 25;
+            Player.energia -= taxaConsumo;
+
+            // Definir oponentes
+            let rival = Rivais[Player.partidas % Rivais.length];
+            let meuClube = Clubes[Player.indiceClube];
+
+            matchState = {
+                golsCasa: 0,
+                golsFora: 0,
+                meusGols: 0,
+                minhasAssists: 0,
+                meusChutes: 0,
+                minhaNota: 6.0,
+                minuto: 0,
+                eventos: [],
+                rivalNome: rival.nome,
+                rivalEscudo: rival.escudo,
+                meuTimeNome: meuClube.nome,
+                meuTimeEscudo: meuClube.escudo
+            };
+
+            // Atualizar UI do jogo de futebol
+            document.getElementById('match-home-name').innerText = meuClube.nome;
+            document.getElementById('match-home-badge').innerText = meuClube.escudo;
+            document.getElementById('match-away-name').innerText = rival.nome;
+            document.getElementById('match-away-badge').innerText = rival.escudo;
+
+            document.getElementById('match-score-home').innerText = "0";
+            document.getElementById('match-score-away').innerText = "0";
+            document.getElementById('match-minute').innerText = "0' MIN";
+
+            const narrator = document.getElementById('match-narrator');
+            narrator.innerHTML = '<p class="text-xs text-purple-400 italic">⚽ O árbitro apita! Bola rolando para um jogão de futebol...</p>';
+
+            atualizarEstatisticasPainelPartida();
+            mostrarTela('screen-match');
+
+            // Iniciar laço de simulação em tempo real (intervalos rápidos de 1.5 segundos)
+            matchInterval = setInterval(() => {
+                simularMinuto();
+            }, 1000);
+        }
+
+        function simularMinuto() {
+            matchState.minuto += Math.floor(Math.random() * 15) + 5;
+            if(matchState.minuto >= 90) {
+                matchState.minuto = 90;
+            }
+
+            // Gerar lance aleatório
+            gerarLanceDeJogo();
+
+            // Atualizar Placar e Narrador
+            document.getElementById('match-score-home').innerText = matchState.golsCasa;
+            document.getElementById('match-score-away').innerText = matchState.golsFora;
+            document.getElementById('match-minute').innerText = `${matchState.minuto}' MIN`;
+            
+            atualizarEstatisticasPainelPartida();
+
+            if(matchState.minuto >= 90) {
+                finalizarPartida();
+            }
+        }
+
+        function gerarLanceDeJogo() {
+            const r = Math.random();
+            const narrator = document.getElementById('match-narrator');
+            let lanceHtml = "";
+
+            // Lances específicos do jogador de acordo com atributos
+            if(r < 0.25) {
+                // Chance de gol do jogador
+                matchState.meusChutes++;
+                const chance = (Player.atributos.finalizacao + Player.atributos.velocidade) / 2;
+                
+                if(Math.random() * 100 < chance) {
+                    matchState.meusGols++;
+                    matchState.golsCasa++;
+                    matchState.minhaNota += 1.5;
+                    lanceHtml = `
+                        <p class="text-xs text-emerald-400 font-extrabold flex items-center gap-1">
+                            🎯 ${matchState.minuto}' - GOLAÇO DE ${Player.nome.toUpperCase()}! Excelente finalização após linda arrancada!
+                        </p>
+                    `;
+                } else {
+                    matchState.minhaNota += 0.2;
+                    lanceHtml = `
+                        <p class="text-xs text-slate-300">
+                            ⚡ ${matchState.minuto}' - ${Player.nome} tenta o chute de fora da área mas a bola passa triscando a trave!
+                        </p>
+                    `;
+                }
+            } else if (r >= 0.25 && r < 0.45) {
+                // Chance de assistência do jogador
+                const chanceAss = (Player.atributos.passe + Player.atributos.inteligencia) / 2;
+                
+                if(Math.random() * 100 < chanceAss) {
+                    matchState.minhasAssists++;
+                    matchState.golsCasa++;
+                    matchState.minhaNota += 1.0;
+                    lanceHtml = `
+                        <p class="text-xs text-yellow-400 font-bold flex items-center gap-1">
+                            🅰️ ${matchState.minuto}' - ASSISTÊNCIA! Passe genial de calcanhar de ${Player.nome} para gol do companheiro!
+                        </p>
+                    `;
+                } else {
+                    lanceHtml = `
+                        <p class="text-xs text-slate-400">
+                            📋 ${matchState.minuto}' - ${Player.nome} faz boa tabela na intermediária, mas a defesa rival faz o corte.
+                        </p>
+                    `;
+                }
+            } else if (r >= 0.45 && r < 0.65) {
+                // Gol do rival
+                matchState.golsFora++;
+                lanceHtml = `
+                    <p class="text-xs text-red-400">
+                        ⚽ ${matchState.minuto}' - Gol do adversário! Falha tática no setor defensivo que resultou no gol deles.
+                    </p>
+                `;
+            } else if (r >= 0.65 && r < 0.8) {
+                // Lance neutro de falta ou cartão
+                if(Math.random() < 0.3) {
+                    matchState.minhaNota -= 0.4;
+                    lanceHtml = `
+                        <p class="text-xs text-amber-500 font-bold">
+                            🟨 ${matchState.minuto}' - Cartão Amarelo para ${Player.nome} por falta tática dura no meio campo.
+                        </p>
+                    `;
+                    Player.cartoesAmarelos++;
+                } else {
+                    lanceHtml = `
+                        <p class="text-xs text-slate-400">
+                            🛡️ ${matchState.minuto}' - Jogo tenso e faltoso. Disputa acirrada de bola no circulo central.
+                        </p>
+                    `;
+                }
+            } else {
+                // Companheiro de time faz o gol sem o jogador participar diretamente
+                matchState.golsCasa++;
+                lanceHtml = `
+                    <p class="text-xs text-slate-300">
+                        ⚽ ${matchState.minuto}' - Gol de cabeça do centroavante após cobrança de escanteio perfeita!
+                    </p>
+                `;
+            }
+
+            narrator.innerHTML += lanceHtml;
+            narrator.scrollTop = narrator.scrollHeight; // Auto-scroll
+        }
+
+        function atualizarEstatisticasPainelPartida() {
+            // Impedir nota maior que 10
+            if (matchState.minhaNota > 10.0) matchState.minhaNota = 10.0;
+            if (matchState.minhaNota < 4.0) matchState.minhaNota = 4.0;
+
+            document.getElementById('match-stats-goals').innerText = matchState.meusGols;
+            document.getElementById('match-stats-assists').innerText = matchState.minhasAssists;
+            document.getElementById('match-stats-shots').innerText = matchState.meusChutes;
+            document.getElementById('match-stats-rating').innerText = matchState.minhaNota.toFixed(1);
+        }
+
+        function pularPartida() {
+            if(matchInterval) {
+                clearInterval(matchInterval);
+            }
+            // Avançar minuto direto para 90 e acumular gols randômicos
+            matchState.minuto = 90;
+            finalizarPartida();
+        }
+
+        function finalizarPartida() {
+            if(matchInterval) {
+                clearInterval(matchInterval);
+            }
+
+            // Somar estatísticas acumuladas do jogador
+            Player.partidas++;
+            Player.gols += matchState.meusGols;
+            Player.assistencias += matchState.minhasAssists;
+            Player.notasSoma += matchState.minhaNota;
+
+            // Ganhar Dinheiro e Reputação
+            let sal = calcularSalario();
+            let bns = Math.round(matchState.meusGols * 200 + matchState.minhasAssists * 100);
+            
+            // Adicionar bônus de patrocinadores ativos
+            let patrocinoValor = 0;
+            if (Player.patrocinadores.includes("NikFut Sports")) patrocinoValor += 800;
+            if (Player.patrocinadores.includes("PumaGamer")) patrocinoValor += 2500;
+            if (Player.patrocinadores.includes("Adidex Premium")) patrocinoValor += 6000;
+
+            let ganhoTotal = sal + bns + patrocinoValor;
+            Player.saldo += ganhoTotal;
+
+            // Calcular ganho de reputação de acordo com nota
+            let ganhoRep = Math.round(matchState.minhaNota * 3);
+            if (Player.personalidade === "Carismático") {
+                ganhoRep = Math.round(ganhoRep * 1.25);
+            }
+            Player.reputacaoXP += ganhoRep;
+
+            // Fazer com que novas propostas automáticas cheguem às vezes após jogos
+            if (Math.random() < 0.3) {
+                gerarPropostasAutomaticas();
+            }
+
+            // Atualiza nível de reputação textual
+            atualizarReputacaoTexto();
+
+            // Atualizar valor de mercado de forma dinâmica
+            let valorAcrescimo = Math.round((matchState.meusGols * 20000) + (matchState.minhasAssists * 10000) + (matchState.minhaNota * 5000));
+            Player.valorMercado += valorAcrescimo;
+
+            // Verificar Conquistas
+            verificarConquistas();
+
+            // Salvar Progresso
+            salvarJogo();
+
+            // Exibir Modal de Fim de Jogo ou avançar direto para Coletiva de Imprensa
+            exibirToast(`Fim de Jogo! Saldo atualizado: +R$ ${formatarMilhar(ganhoTotal)}`, "success");
+
+            // Exibir coletiva pós jogo em 50% de chance
+            setTimeout(() => {
+                if(Math.random() < 0.6) {
+                    abrirColetivaImprensa();
+                } else {
+                    atualizarInterfaceDashboard();
+                    mostrarTela('screen-dashboard');
+                }
+            }, 2500);
+        }
+
+        function calcularSalario() {
+            return Clubes[Player.indiceClube].salarioBase;
+        }
+
+        function atualizarReputacaoTexto() {
+            let xp = Player.reputacaoXP;
+            if(xp > 300) {
+                Player.reputacaoNivel = "Lenda do Futebol";
+            } else if(xp > 180) {
+                Player.reputacaoNivel = "Estrela Internacional";
+            } else if(xp > 100) {
+                Player.reputacaoNivel = "Destaque Nacional";
+            } else if(xp > 40) {
+                Player.reputacaoNivel = "Profissional de Elite";
+            } else {
+                Player.reputacaoNivel = "Promessa Local";
+            }
+        }
+
+        // --- COLETIVA DE IMPRENSA INTERATIVA ---
+        function abrirColetivaImprensa() {
+            // Sortear uma das perguntas
+            const index = Math.floor(Math.random() * EntrevistasImprensa.length);
+            const entrevista = EntrevistasImprensa[index];
+
+            document.getElementById('interview-reporter').innerText = entrevista.reporter;
+            document.getElementById('interview-question').innerText = `"${entrevista.pergunta}"`;
+
+            const optionsContainer = document.getElementById('interview-options');
+            optionsContainer.innerHTML = '';
+
+            entrevista.opcoes.forEach(opcao => {
+                optionsContainer.innerHTML += `
+                    <button onclick="responderEntrevista(${JSON.stringify(opcao.efeito).replace(/"/g, '&quot;')})" 
+                            class="w-full text-left p-4 bg-slate-900 hover:bg-purple-900/40 text-xs font-semibold text-white rounded-xl border border-purple-900/30 transition-all flex items-center justify-between">
+                        <span>${opcao.texto}</span>
+                        <i class="fa-solid fa-chevron-right text-purple-400"></i>
+                    </button>
+                `;
+            });
+
+            mostrarTela('screen-interview');
+        }
+
+        function responderEntrevista(efeito) {
+            // Aplicar efeitos da resposta
+            if(efeito.moral) Player.moral += efeito.moral;
+            if(efeito.humor) Player.humor += efeito.humor;
+            if(efeito.reputacao) Player.reputacaoXP += efeito.reputacao;
+
+            // Limitar barras de status entre 0 e 100
+            if (Player.moral > 100) Player.moral = 100;
+            if (Player.moral < 0) Player.moral = 0;
+            if (Player.humor > 100) Player.humor = 100;
+            if (Player.humor < 0) Player.humor = 0;
+
+            exibirToast("🎙️ Suas declarações ganharam destaque na mídia esportiva!", "info");
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            mostrarTela('screen-dashboard');
+        }
+
+        // --- SISTEMA DE TREINO DIÁRIO ---
+        function realizarTreino(atributo, custoEnergia) {
+            if(Player.energia < custoEnergia) {
+                exibirToast("🔋 Energia insuficiente para treinar pesado hoje! Vá dormir.", "warning");
+                return;
+            }
+
+            Player.energia -= custoEnergia;
+            
+            // Fator de ganho de atributo
+            let ganho = Math.floor(Math.random() * 3) + 1; // ganha de 1 a 3 pontos
+            
+            // Bônus por itens comprados
+            if(Player.estiloVida.includes("personal_trainer")) {
+                ganho = Math.round(ganho * 1.25);
+            }
+
+            // Bônus por personalidade
+            if(Player.personalidade === "Focado") {
+                ganho += 1;
+            }
+
+            Player.atributos[atributo] += ganho;
+            if(Player.atributos[atributo] > 99) {
+                Player.atributos[atributo] = 99;
+            }
+
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            exibirToast(`🏋️ Treino realizado! Seu atributo de ${atributo} subiu em +${ganho}!`, "success");
+        }
+
+        // --- COMPRAS NA LOJA DE ESTILO DE VIDA ---
+        function comprarItem(id, preco) {
+            if(Player.saldo < preco) {
+                exibirToast("💸 Saldo bancário insuficiente para adquirir esse item de luxo!", "warning");
+                return;
+            }
+
+            Player.saldo -= preco;
+            Player.estiloVida.push(id);
+
+            // Bônus imediatos de humor
+            Player.humor += 25;
+            if (Player.humor > 100) Player.humor = 100;
+
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            exibirToast("🛒 Item luxuoso adquirido! Verifique os bônus ativos.", "success");
+        }
+
+        // --- PATROCÍNIOS ---
+        function assinarPatrocinio(nomeMarca) {
+            Player.patrocinadores.push(nomeMarca);
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            exibirToast(`✍️ Contrato assinado com a ${nomeMarca}! Receita por jogo aumentada.`, "success");
+        }
+
+        // --- ACEITAR PROPOSTA DE CLUBE ---
+        function aceitarProposta(clubeNome, salario, bonus, index, listIdx) {
+            Player.clube = clubeNome;
+            Player.indiceClube = index;
+            Player.saldo += bonus;
+            Player.moral = 95; // Moral excelente no novo clube!
+            
+            // Remover a proposta aceita e limpar outras ofertas para simular novas dinâmicas
+            Player.propostasAtivas = [];
+
+            salvarJogo();
+            atualizarInterfaceDashboard();
+            exibirToast(`🤝 Transferência Concluída! Apresentação de Gala no ${clubeNome}. Luvas de R$ ${formatarMilhar(bonus)} recebidas!`, "success");
+        }
+
+        // --- AÇÕES RÁPIDAS DE ENERGIA ---
+        function fazerAcao(tipo) {
+            if(tipo === 'dormir') {
+                Player.energia += 45;
+                if(Player.energia > 100) Player.energia = 100;
+                exibirToast("💤 Noite excelente de sono! Energia restabelecida.", "success");
+            } else if (tipo === 'fisioterapia') {
+                if(Player.saldo < 150) {
+                    exibirToast("💸 Sem saldo para fisioterapia clínica.", "warning");
+                    return;
+                }
+                Player.saldo -= 150;
+                Player.energia += 60;
+                if(Player.energia > 100) Player.energia = 100;
+                exibirToast("🏥 Fisioterapia muscular finalizada com sucesso!", "success");
+            }
+            salvarJogo();
+            atualizarInterfaceDashboard();
+        }
+
+        // --- VERIFICAÇÃO DE CONQUISTAS ---
+        function verificarConquistas() {
+            ConquistasDoJogo.forEach(conq => {
+                if(!Player.conquistas.includes(conq.id)) {
+                    let elegivel = false;
+                    
+                    if(conq.id === "primeiro_gol" && Player.gols >= 1) elegivel = true;
+                    if(conq.id === "craque" && matchState.minhaNota >= 9.5) elegivel = true;
+                    if(conq.id === "ricaço" && Player.saldo >= 500000) elegivel = true;
+                    if(conq.id === "lenda" && Player.reputacaoXP >= 180) elegivel = true;
+                    if(conq.id === "milionario" && Player.valorMercado >= 1000000) elegivel = true;
+
+                    if(elegivel) {
+                        Player.conquistas.push(conq.id);
+                        Player.saldo += conq.premio;
+                        exibirToast(`🏆 Conquista Desbloqueada: ${conq.nome}! Prêmio: +R$ ${formatarMilhar(conq.premio)}`, "success");
+                    }
+                }
+            });
+        }
+
+        // --- GERADORES AUXILIARES ---
+        function gerarRankingFicticio() {
+            const rankingList = document.getElementById('global-ranking-list');
+            rankingList.innerHTML = '';
+
+            const lendas = [
+                { nome: "Cristiano Ronaldo", ovr: 96, clube: "Al-Nassr", rep: "Lenda" },
+                { nome: "Lionel Messi", ovr: 95, clube: "Inter Miami", rep: "Lenda" },
+                { nome: "Erling Haaland", ovr: 91, clube: "Man. City", rep: "Elite" },
+                { nome: "Vinicius Junior", ovr: 90, clube: "Real Madrid", rep: "Elite" }
+            ];
+
+            lendas.forEach((lenda, idx) => {
+                rankingList.innerHTML += `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/40 border border-purple-950 light:bg-purple-50">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-purple-400">#${idx + 1}</span>
+                            <div>
+                                <p class="text-xs font-bold text-slate-100 light:text-slate-900">${lenda.nome}</p>
+                                <p class="text-[9px] text-slate-400">${lenda.clube} • ${lenda.rep}</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-black text-yellow-500">${lenda.ovr} OVR</span>
+                    </div>
+                `;
+            });
+        }
+
+        // --- FORMATADORES E UTILITÁRIOS ---
+        function formatarMilhar(valor) {
+            return valor.toLocaleString('pt-BR');
+        }
+
+        function obterBandeira(nacionalidade) {
+            const flags = {
+                "Brasil": "🇧🇷",
+                "Portugal": "🇵🇹",
+                "Argentina": "🇦🇷",
+                "Espanha": "🇪🇸",
+                "Inglaterra": "🇬🇧",
+                "França": "🇫🇷",
+                "Alemanha": "🇩🇪"
+            };
+            return flags[nacionalidade] || "⚽";
+        }
+    </script>
+</body>
+</html>
